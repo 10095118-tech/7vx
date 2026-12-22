@@ -1,0 +1,378 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>7vx</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  :root { --blood: #8b0000; --bright: #dc2626; --ghost: rgba(255,255,255,.85); --border: #3a0000; --text: #e8d5d5; --dim: #a08080; --muted: #7a4a4a; --serif: Georgia, "Palatino Linotype", serif; --mono: "Courier New", Consolas, monospace; }
+  body { background: #050005; min-height: 100vh; padding: 2rem 1.5rem; display: flex; flex-direction: column; align-items: center; color: var(--text); font-family: var(--serif); overflow-x: hidden; }
+  [hidden] { display: none !important; }
+  ::selection { background: #7f1d1d; color: #fff; }
+  #rain { position: fixed; inset: 0; width: 100%; height: 100%; z-index: -1; opacity: .28; }
+  body::before { content: ""; position: fixed; top: 0; left: 0; right: 0; height: 4px; z-index: 11; background: linear-gradient(90deg, transparent 10%, var(--blood) 20%, var(--bright) 30%, transparent 40%, var(--blood) 55%, var(--bright) 70%, transparent 80%); box-shadow: 0 0 12px var(--blood), 0 0 30px rgba(139,0,0,.5); }
+  body::after { content: ""; position: fixed; inset: 0; pointer-events: none; z-index: 10; background: repeating-linear-gradient(to bottom, transparent 0 2px, rgba(0,0,0,.22) 2px 4px), radial-gradient(ellipse at center, transparent 55%, rgba(80,0,0,.4) 100%); }
+  .ghost { position: fixed; z-index: -1; font-size: 9vw; letter-spacing: 1vw; color: rgba(139,0,0,.12); pointer-events: none; user-select: none; }
+  .ghost.g1 { top: 18%; left: -2vw; transform: rotate(-18deg); }
+  .ghost.g2 { bottom: 12%; right: -2vw; transform: rotate(14deg); }
+  h1 { font-size: 2.8rem; letter-spacing: 6px; text-transform: uppercase; color: var(--ghost); text-shadow: -2px 0 rgba(180,0,0,.45), 2px 0 rgba(100,0,0,.45), 0 0 24px rgba(139,0,0,.5); display: inline-block; }
+  .twitch { display: inline-block; font-weight: 700; letter-spacing: 2px; text-transform: uppercase; color: var(--ghost); animation: twitch 3s steps(1) infinite; }
+  @keyframes twitch {
+    0%, 16%, 34%, 60%, 100% { text-shadow: 0 0 24px rgba(139,0,0,.5); transform: none; }
+    12% { text-shadow: -6px 0 var(--bright), 6px 0 rgba(255,100,100,.7); transform: translate(-5px,2px); }
+    27% { text-shadow: 10px -4px var(--blood), -10px 4px rgba(255,0,0,.5); transform: translate(7px,-4px); }
+    55% { text-shadow: -14px 6px var(--bright), 14px -6px rgba(180,0,0,.85); transform: translate(-8px,4px); }
+    93% { text-shadow: -20px 0 var(--bright), 20px 0 #640000; transform: translate(-10px,0); }
+  }
+  input, textarea { width: 100%; background: rgba(10,0,8,.85); border: 1px solid var(--border); padding: .8rem 1.2rem; border-radius: 30px; font: inherit; color: var(--text); outline: none; }
+  textarea { border-radius: 18px; font-family: var(--mono); }
+  input:focus, textarea:focus { border-color: var(--bright); box-shadow: 0 0 0 3px rgba(139,0,0,.2), 0 0 25px rgba(139,0,0,.3); }
+  ::placeholder { color: var(--muted); font-style: italic; }
+  button { background: rgba(15,0,10,.85); color: var(--dim); border: 1px solid var(--border); border-radius: 40px; padding: .55rem 1rem; font-family: var(--serif); font-size: .72rem; letter-spacing: 1.5px; text-transform: uppercase; white-space: nowrap; cursor: pointer; transition: .3s; }
+  button:hover, button:focus-visible { background: rgba(30,0,15,.95); border-color: var(--bright); color: var(--bright); box-shadow: 0 0 20px rgba(139,0,0,.35); text-shadow: 0 0 8px var(--bright); }
+  button:disabled, input:disabled { opacity: .4; cursor: not-allowed; }
+
+  #gate { margin: auto; width: min(430px, 100%); text-align: center; display: flex; flex-direction: column; align-items: center; gap: 16px; padding: 30px 26px; background: rgba(10,0,8,.92); border: 1px solid var(--blood); border-radius: 24px; box-shadow: 0 0 40px rgba(139,0,0,.45), inset 0 0 40px rgba(139,0,0,.12); }
+  .skull { color: var(--bright); text-shadow: 0 0 10px var(--blood); font: 15px/1.1 var(--mono); }
+  .warning { color: var(--bright); font-size: .85rem; letter-spacing: 2px; text-transform: uppercase; line-height: 1.7; }
+  #gate button { padding: .8rem 2rem; font-size: .85rem; }
+  #gateError { min-height: 1.5em; color: var(--bright); font-weight: 700; letter-spacing: 2px; }
+  #gate.denied { animation: shake .35s; }
+  @keyframes shake { 25% { transform: translateX(-10px); } 75% { transform: translateX(10px); } }
+
+  #site { width: 100%; max-width: 1500px; }
+  header { display: flex; flex-wrap: wrap; gap: 16px; align-items: center; justify-content: space-between; margin-bottom: 1.75rem; padding-bottom: 1.25rem; border-bottom: 1px solid var(--blood); box-shadow: 0 12px 15px -15px var(--blood); }
+  .tag { font-size: .8rem; letter-spacing: 4px; color: var(--muted); text-transform: uppercase; border: 1px solid var(--border); border-radius: 40px; padding: 4px 14px; margin-left: 12px; white-space: nowrap; }
+  .pill { background: rgba(10,0,8,.85); border: 1px solid var(--border); border-radius: 40px; padding: .6rem 1.4rem; color: var(--dim); font-size: .9rem; letter-spacing: 1px; box-shadow: 0 0 20px rgba(139,0,0,.2); }
+  #terminal { min-height: 6.5em; color: #b33; white-space: pre-wrap; font: .82rem/1.45 var(--mono); margin-bottom: 1.25rem; }
+  .stats { display: flex; flex-wrap: wrap; gap: 15px; align-items: center; justify-content: space-between; margin-bottom: 1.5rem; }
+  #search { max-width: 340px; }
+  .section { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; justify-content: space-between; margin-bottom: 1.2rem; padding-bottom: 12px; border-bottom: 1px solid rgba(139,0,0,.3); }
+  h2 { font-size: 1.4rem; letter-spacing: 3px; text-transform: uppercase; color: var(--ghost); text-shadow: 0 0 15px rgba(139,0,0,.5); }
+  .actions { display: flex; flex-wrap: wrap; gap: 8px; }
+  #list { list-style: none; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(340px, 100%), 1fr)); gap: 1rem; margin-bottom: 2rem; }
+  li { display: flex; flex-direction: column; gap: .9rem; background: rgba(10,0,8,.82); border: 1px solid var(--border); border-radius: 18px; padding: 1.1rem; box-shadow: 0 4px 20px rgba(0,0,0,.5), inset 0 0 30px rgba(139,0,0,.05); transition: .3s; }
+  li:hover { border-color: var(--bright); transform: translateY(-3px); box-shadow: 0 12px 30px -8px rgba(0,0,0,.8), 0 0 30px rgba(139,0,0,.3); }
+  .url { flex: 1; word-break: break-all; font: .82rem/1.5 var(--mono); background: rgba(5,0,5,.85); border-left: 3px solid var(--bright); border-radius: 12px; padding: .8rem .95rem; box-shadow: -4px 0 10px -4px var(--blood); }
+  li .actions button { flex: 1 0 auto; }
+  #addForm { display: flex; flex-direction: column; align-items: flex-start; gap: 10px; }
+  #status { position: fixed; bottom: 26px; right: 26px; z-index: 12; max-width: calc(100% - 52px); background: rgba(20,0,12,.96); color: var(--ghost); border: 1px solid var(--blood); border-radius: 30px; padding: 12px 24px; box-shadow: 0 16px 40px rgba(0,0,0,.9), 0 0 30px rgba(139,0,0,.3); }
+  #status:empty { display: none; }
+  footer { width: 100%; max-width: 1500px; margin-top: auto; padding-top: 1.8rem; text-align: center; color: var(--dim); font-size: .9rem; letter-spacing: 1.5px; line-height: 2.2; }
+  footer a { color: var(--bright); word-break: break-all; }
+  @media (prefers-reduced-motion: reduce) { #rain { display: none; } .twitch, #gate.denied { animation: none; } }
+</style>
+</head>
+<body>
+
+<canvas id="rain" aria-hidden="true"></canvas>
+<div class="ghost g1" aria-hidden="true">HAUNTED</div>
+<div class="ghost g2" aria-hidden="true">WATCHING</div>
+
+<form id="gate">
+  <pre class="skull" aria-hidden="true">    _____
+  /       \
+ |  X   X  |
+ |    ^    |
+  \ ||||| /
+   -------</pre>
+  <h1 class="twitch">7vx</h1>
+  <div class="warning">&#9888; Forbidden access &#9888;<br>3 incorrect passwords and you can't access the links</div>
+  <input id="password" type="password" placeholder="Speak the password..." autocomplete="off" autofocus>
+  <button id="enter" type="submit">&#128273; Unlock</button>
+  <div id="gateError" role="alert"></div>
+</form>
+
+<main id="site" hidden>
+  <header>
+    <div><h1>7vx</h1><span class="tag">haunted hub</span></div>
+    <div class="pill">&#9889; powered by <span class="twitch">Abdul Moez And jhoony bek</span></div>
+  </header>
+  <pre id="terminal" aria-hidden="true"></pre>
+  <div class="stats">
+    <div class="pill">&#128128; <span id="count">0</span> cursed links</div>
+    <input id="search" type="search" placeholder="Search the darkness...">
+  </div>
+  <div class="section">
+    <h2>&#9760; Links</h2>
+    <div class="actions">
+      <button id="copyAll">Copy All</button>
+      <button id="openAll">Open All</button>
+      <button id="openAllBlank">Open All in about:blank</button>
+    </div>
+  </div>
+  <ul id="list"></ul>
+  <form id="addForm">
+    <textarea id="newLinks" rows="3" placeholder="Feed the darkness: paste links, one per line"></textarea>
+    <button type="submit">Add links</button>
+  </form>
+  <div id="status" role="status"></div>
+</main>
+
+<footer>
+  7vx &mdash; enter if you dare &bull; Powered by Abdul Moez And jhoony bek<br>
+  Made by <a href="https://7vxmoez.github.io/7VxProxy/" target="_blank" rel="noopener">https://7vxmoez.github.io/7VxProxy/</a>
+</footer>
+
+<script>
+"use strict";
+const PASSWORD = "gaygay1212";
+
+// Permanent links, one quoted URL per line.
+const LINKS = [
+  "https://belguga.cfd",
+  "https://maxii.lol",
+  "https://tungmath.s3.amazonaws.com/index.html",
+  "https://s3.amazonaws.com/tungmath/index.html",
+  "https://tungmath.s3.us-east-1.amazonaws.com/index.html",
+  "https://s3.us-east-1.amazonaws.com/tungmath/index.html",
+  "https://tungmath.s3-external-1.amazonaws.com/index.html",
+  "https://s3-external-1.amazonaws.com/tungmath/index.html",
+  "https://tungmath.s3.dualstack.us-east-1.amazonaws.com/index.html",
+  "https://s3.dualstack.us-east-1.amazonaws.com/tungmath/index.html",
+  "https://dci9lbq2mmf2k.cloudfront.net/",
+  "https://ivory-yard-g0ehzl.s3-us-west-1.amazonaws.com/index.html",
+  "https://d34lrzi53hlhqm.cloudfront.net/",
+  "https://urban-yard-h7v7dt.s3-us-west-1.amazonaws.com/index.html",
+  "https://d34sov1mcu3i46.cloudfront.net/",
+  "https://warm-quartz-v9ta45.s3-us-west-1.amazonaws.com/index.html",
+  "https://d35vb1qmkmxvxi.cloudfront.net/",
+  "https://swift-prism-r76l2z.s3-us-west-1.amazonaws.com/index.html",
+  "https://d1h4k1vme5sw1h.cloudfront.net/",
+  "https://amber-creek-ptlam7.s3-us-west-1.amazonaws.com/index.svg",
+];
+
+const STORAGE_KEY = "7vx-links";
+const $ = id => document.getElementById(id);
+
+function normalizeUrl(text) {
+  const raw = text.trim();
+  if (!raw || /\s/.test(raw)) return null;
+  const withScheme = /^[a-z][a-z0-9+.-]*:\/\//i.test(raw) ? raw : "https://" + raw;
+  try {
+    const url = new URL(withScheme);
+    return url.protocol === "http:" || url.protocol === "https:" ? url.href : null;
+  } catch {
+    return null;
+  }
+}
+
+function loadSaved() {
+  try {
+    const data = JSON.parse(localStorage.getItem(STORAGE_KEY));
+    return Array.isArray(data) ? data.filter(x => typeof x === "string").map(normalizeUrl).filter(Boolean) : [];
+  } catch {
+    return [];
+  }
+}
+
+const builtIn = [...new Set(LINKS.map(normalizeUrl).filter(Boolean))];
+let saved = loadSaved();
+const allLinks = () => [...new Set([...builtIn, ...saved])];
+
+let statusTimer;
+function status(message) {
+  $("status").textContent = message;
+  clearTimeout(statusTimer);
+  statusTimer = setTimeout(() => { $("status").textContent = ""; }, 4000);
+}
+
+function store() {
+  try { localStorage.setItem(STORAGE_KEY, JSON.stringify(saved)); }
+  catch { status("This browser did not allow saving. Links will be lost on reload."); }
+}
+
+function openNormal(url) {
+  const w = window.open("about:blank", "_blank");
+  if (!w) return false;
+  w.opener = null;
+  w.location.replace(url);
+  return true;
+}
+
+function openBlank(url) {
+  const w = window.open("about:blank", "_blank");
+  if (!w) return false;
+  w.opener = null;
+  const doc = w.document;
+  doc.title = "about:blank";
+  doc.body.style.margin = "0";
+  const frame = doc.createElement("iframe");
+  frame.src = url;
+  frame.allow = "fullscreen; clipboard-read; clipboard-write; autoplay";
+  frame.style.cssText = "position:fixed;inset:0;width:100%;height:100%;border:0";
+  doc.body.appendChild(frame);
+  return true;
+}
+
+function openEvery(opener) {
+  const links = allLinks();
+  if (!links.length) return status("No links yet.");
+  const opened = links.filter(opener).length;
+  status(opened === links.length
+    ? `Opened ${opened} link(s).`
+    : `Opened ${opened} of ${links.length}. Allow pop-ups for this page, then try again.`);
+}
+
+async function copyText(text) {
+  try {
+    await navigator.clipboard.writeText(text);
+    return true;
+  } catch {
+    const box = document.createElement("textarea");
+    box.value = text;
+    document.body.appendChild(box);
+    box.select();
+    const ok = document.execCommand("copy");
+    box.remove();
+    return ok;
+  }
+}
+
+function makeButton(label, onClick, className = "") {
+  const button = document.createElement("button");
+  button.type = "button";
+  button.textContent = label;
+  button.className = className;
+  button.addEventListener("click", onClick);
+  return button;
+}
+
+function render() {
+  const items = allLinks().map(url => {
+    const li = document.createElement("li");
+    const name = document.createElement("div");
+    name.className = "url";
+    name.textContent = url;
+    const actions = document.createElement("div");
+    actions.className = "actions";
+    actions.append(
+      makeButton("Open", () => status(openNormal(url) ? "Opened." : "Pop-up blocked. Allow pop-ups.")),
+      makeButton("Copy", async () => status(await copyText(url) ? "Copied." : "Copy failed.")),
+      makeButton("Open in about:blank", () => status(openBlank(url) ? "Opened in about:blank." : "Pop-up blocked. Allow pop-ups."))
+    );
+    if (!builtIn.includes(url)) {
+      actions.append(makeButton("Remove", () => {
+        saved = saved.filter(x => x !== url);
+        store();
+        render();
+      }));
+    }
+    li.append(name, actions);
+    li.hidden = !url.toLowerCase().includes($("search").value.trim().toLowerCase());
+    return li;
+  });
+  $("list").replaceChildren(...items);
+  $("count").textContent = items.length;
+}
+
+const MAX_TRIES = 3;
+const FAILS_KEY = "7vx-fails";
+
+function loadFails() {
+  try { return Number(localStorage.getItem(FAILS_KEY)) || 0; }
+  catch { return 0; }
+}
+
+let fails = loadFails();
+
+function saveFails() {
+  try { localStorage.setItem(FAILS_KEY, String(fails)); }
+  catch {}
+}
+
+function lockGate() {
+  $("password").value = "";
+  $("password").disabled = true;
+  $("enter").disabled = true;
+  $("gateError").textContent = "LOCKED. 3 wrong passwords. You can't access the links.";
+}
+
+$("gate").addEventListener("submit", event => {
+  event.preventDefault();
+  if (fails >= MAX_TRIES) return lockGate();
+  if ($("password").value !== PASSWORD) {
+    fails++;
+    saveFails();
+    $("gate").classList.remove("denied");
+    void $("gate").offsetWidth;
+    $("gate").classList.add("denied");
+    if (fails >= MAX_TRIES) return lockGate();
+    $("gateError").textContent = `ACCESS DENIED. ${MAX_TRIES - fails} ${MAX_TRIES - fails === 1 ? "try" : "tries"} left.`;
+    $("password").select();
+    return;
+  }
+  fails = 0;
+  saveFails();
+  $("gate").hidden = true;
+  $("site").hidden = false;
+  render();
+  typeBootLog();
+});
+
+if (fails >= MAX_TRIES) lockGate();
+
+$("search").addEventListener("input", render);
+
+$("addForm").addEventListener("submit", event => {
+  event.preventDefault();
+  const rejected = [];
+  let added = 0;
+  for (const line of $("newLinks").value.split("\n")) {
+    if (!line.trim()) continue;
+    const url = normalizeUrl(line);
+    if (!url) rejected.push(line);
+    else if (!allLinks().includes(url)) { saved.push(url); added++; }
+  }
+  $("newLinks").value = rejected.join("\n");
+  status(`Added ${added} link(s).` + (rejected.length ? ` ${rejected.length} invalid line(s) left in the box.` : ""));
+  store();
+  render();
+});
+
+$("openAll").addEventListener("click", () => openEvery(openNormal));
+$("openAllBlank").addEventListener("click", () => openEvery(openBlank));
+$("copyAll").addEventListener("click", async () => {
+  const links = allLinks();
+  if (!links.length) return status("No links yet.");
+  status(await copyText(links.join("\n")) ? `Copied ${links.length} link(s).` : "Copy failed.");
+});
+
+function typeBootLog() {
+  const text = "[*] establishing encrypted tunnel...\n[*] bouncing through 7 nodes...\n[*] decrypting link vault...\n[+] ACCESS GRANTED\n[+] " + allLinks().length + " targets loaded";
+  let shown = 0;
+  const timer = setInterval(() => {
+    shown += 3;
+    $("terminal").textContent = text.slice(0, shown);
+    if (shown >= text.length) clearInterval(timer);
+  }, 20);
+}
+
+const rain = $("rain");
+const pen = rain.getContext("2d");
+const GLYPHS = "01ABCDEF#$%&<>/\\{}[]";
+const CELL = 16;
+let drops = [];
+
+function sizeRain() {
+  rain.width = innerWidth;
+  rain.height = innerHeight;
+  drops = Array.from({ length: Math.ceil(innerWidth / CELL) }, () => Math.random() * innerHeight / CELL);
+}
+
+sizeRain();
+addEventListener("resize", sizeRain);
+setInterval(() => {
+  pen.fillStyle = "rgba(0, 0, 0, 0.1)";
+  pen.fillRect(0, 0, rain.width, rain.height);
+  pen.font = CELL + "px monospace";
+  drops.forEach((row, column) => {
+    pen.fillStyle = Math.random() < 0.03 ? "#ff8080" : "#b30000";
+    pen.fillText(GLYPHS[Math.floor(Math.random() * GLYPHS.length)], column * CELL, row * CELL);
+    drops[column] = row * CELL > rain.height && Math.random() > 0.975 ? 0 : row + 1;
+  });
+}, 60);
+</script>
+</body>
+</html>
